@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ughrani — Textile Collection &amp; Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sand:#EDE3D8;
+  --mist:#D6E0E5;
+  --acc:#C07A58;
+  --ink:#2A211B;
+  --dark:#15120F;
+  --lt:#F2EEE8;
+  --grey:#8E8277;
+  --u:min(calc(100vw/1440),calc(100vh/900));
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+html,body{background:var(--dark);color:var(--lt);font-family:'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+
+/* Fixed pill nav */
+.nav{
+  position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;
+  display:flex;align-items:center;gap:4px;
+  background:rgba(30,25,21,.94);border:1px solid rgba(242,238,232,.14);
+  border-radius:999px;padding:5px 5px 5px 14px;color:var(--lt);
+  font-size:12.5px;white-space:nowrap;backdrop-filter:blur(8px);
+}
+.nav .wave{margin-right:14px;display:flex;align-items:center}
+.nav a.nl{padding:7px 13px;opacity:.82;transition:opacity .25s}
+.nav a.nl:hover{opacity:1}
+.nav a.nq{
+  margin-left:8px;background:var(--lt);color:var(--ink);
+  border-radius:999px;padding:7px 15px;font-weight:500;
+}
+
+/* Shared reveal helpers */
+.fadeup{opacity:0;transform:translateY(8px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.fadeup.in{opacity:1;transform:none}
+.ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.ln>span{display:block;transform:translateY(105%);transition:transform .9s var(--ease)}
+.rv.in .ln>span{transform:none}
+.rv.in .ln:nth-child(2)>span{transition-delay:.05s}
+.rv.in .ln:nth-child(3)>span{transition-delay:.1s}
+
+/* HERO */
+#hero{height:190vh;background:var(--sand);position:relative;color:var(--ink)}
+#hero .stick{position:sticky;top:0;height:100vh;overflow:hidden}
+#hero .media{position:absolute;inset:0}
+#heroPlate,#heroCv{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:72% 50%;display:block;
+}
+#heroCv{opacity:0;transition:opacity .2s ease}
+.scrimL{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(237,227,216,.9) 0%,rgba(237,227,216,.78) 30%,rgba(237,227,216,0) 50%);
+}
+.scrim{
+  display:none;position:absolute;left:0;right:0;bottom:0;height:62%;pointer-events:none;
+  background:linear-gradient(0deg,rgba(237,227,216,.95) 0%,rgba(237,227,216,.9) 48%,rgba(237,227,216,0) 100%);
+}
+canvas.cells{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+
+.copy{position:absolute;left:calc(100 * var(--u));top:calc(330 * var(--u));width:calc(560 * var(--u));z-index:4}
+.copy p.s{
+  font-size:calc(14.5 * var(--u));line-height:1.62;color:var(--grey);
+  max-width:calc(330 * var(--u));margin-bottom:calc(46 * var(--u));
+}
+.copy h1.split{
+  font-weight:300;font-size:calc(62 * var(--u));line-height:1.12;letter-spacing:-.025em;
+}
+.copy h1.split .l1{display:block;color:#8B7F74}
+.copy h1.split .l2{display:block;color:var(--ink);font-weight:500}
+.ch{display:inline-block;white-space:pre;opacity:0;filter:blur(8px)}
+.ch.in{opacity:1;filter:blur(0);transition:opacity .18s ease-out,filter .18s ease-out}
+
+#copyB{
+  left:auto;right:calc(90 * var(--u));width:calc(600 * var(--u));text-align:right;
+  pointer-events:none;
+}
+#copyB.on{pointer-events:auto}
+#copyB p.s{margin-left:auto}
+.cta{
+  margin-top:calc(34 * var(--u));display:flex;align-items:center;justify-content:flex-end;
+  gap:calc(22 * var(--u));font-size:calc(13.5 * var(--u));
+}
+.cta .btn{
+  background:var(--ink);color:var(--sand);border-radius:999px;
+  padding:calc(12 * var(--u)) calc(22 * var(--u));font-weight:500;
+}
+.cta .lnk{color:var(--grey)}
+
+/* PROOF */
+#proof{background:var(--dark);padding:calc(100 * var(--u)) calc(100 * var(--u)) calc(70 * var(--u))}
+#proof .top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+#proof h2{
+  font-weight:400;font-size:calc(64 * var(--u));line-height:1.05;letter-spacing:-.03em;
+}
+#proof h2 .dim{color:rgba(242,238,232,.55)}
+#proof h2 .acc{color:var(--acc)}
+#proof .top p{
+  max-width:calc(360 * var(--u));font-size:calc(14 * var(--u));
+  line-height:1.6;color:rgba(242,238,232,.6);
+}
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);margin-top:calc(70 * var(--u));
+  border:1px solid rgba(242,238,232,.14);border-radius:calc(12 * var(--u));overflow:hidden;
+}
+.stat{padding:calc(26 * var(--u)) calc(28 * var(--u));border-left:1px solid rgba(242,238,232,.14)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-weight:500;font-size:calc(30 * var(--u));letter-spacing:-.02em}
+.stat span{
+  display:block;margin-top:8px;font-size:calc(10.5 * var(--u));
+  letter-spacing:.24em;text-transform:uppercase;color:rgba(242,238,232,.5);
+}
+
+/* GALLERY */
+#gallery{background:var(--dark);position:relative}
+#gallery .stick{
+  position:sticky;top:0;height:100vh;overflow:hidden;perspective:1400px;
+}
+#gallery .track{position:absolute;inset:0;transform-style:preserve-3d}
+.slide{position:absolute;top:0;left:0;height:100vh;width:80vw;will-change:transform}
+.eyebrow{
+  font-size:calc(11 * var(--u));letter-spacing:.32em;text-transform:uppercase;
+  color:rgba(242,238,232,.62);
+}
+.slide .txt{
+  position:absolute;left:8vw;top:50%;transform:translateY(-50%);width:27vw;
+}
+.slide h3{
+  font-weight:500;font-size:calc(64 * var(--u));line-height:.98;
+  letter-spacing:-.02em;text-transform:uppercase;
+  margin:calc(18 * var(--u)) 0 calc(30 * var(--u));min-height:1.96em;
+}
+.slide hr{border:0;border-top:1px solid rgba(242,238,232,.18);margin-bottom:calc(18 * var(--u))}
+.slide .val{
+  font-size:calc(32 * var(--u));font-weight:400;color:var(--acc);
+  font-variant-numeric:tabular-nums;margin:calc(8 * var(--u)) 0 calc(20 * var(--u));
+}
+.slide p{
+  font-size:calc(14 * var(--u));line-height:1.6;
+  color:rgba(242,238,232,.66);max-width:calc(330 * var(--u));
+}
+.slide .more{
+  display:inline-block;margin-top:calc(34 * var(--u));
+  font-size:calc(11 * var(--u));letter-spacing:.26em;
+  border-bottom:1px solid rgba(242,238,232,.4);padding-bottom:4px;
+}
+.slide .card{
+  position:absolute;left:41vw;top:50%;width:44vw;height:min(62vh,34vw);
+  transform:translateY(-50%);border-radius:calc(14 * var(--u));
+  overflow:hidden;background:#222;box-shadow:0 30px 80px rgba(0,0,0,.45);
+  background-repeat:no-repeat;will-change:transform;
+}
+.prog{
+  position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:rgba(242,238,232,.08);z-index:5;
+}
+.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.garrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:6;
+  width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  color:rgba(242,238,232,.7);transition:color .2s;
+}
+.garrow:hover{color:var(--lt)}
+#gPrev{left:2vw}
+#gNext{right:2vw}
+
+/* PROCESS */
+#process{background:var(--dark);border-top:1px solid rgba(242,238,232,.1)}
+#process .intro{
+  padding:calc(100 * var(--u)) calc(100 * var(--u)) calc(30 * var(--u));
+  display:flex;justify-content:space-between;align-items:flex-end;gap:40px;
+}
+#process h2{
+  font-weight:400;font-size:calc(60 * var(--u));line-height:1.06;letter-spacing:-.03em;
+}
+#process h2 .dim{color:rgba(242,238,232,.55)}
+#process h2 .acc{color:var(--acc)}
+#process .intro p{
+  max-width:calc(340 * var(--u));font-size:calc(14 * var(--u));
+  line-height:1.6;color:rgba(242,238,232,.6);
+}
+.proc{
+  display:grid;grid-template-columns:1fr 1fr;padding:0 calc(100 * var(--u));
+}
+.stage{
+  min-height:62vh;display:flex;flex-direction:column;justify-content:center;
+  max-width:calc(460 * var(--u));padding:calc(40 * var(--u)) 0;
+}
+.sbadge{display:flex;align-items:center;gap:12px}
+.sbadge b{
+  background:var(--acc);color:var(--dark);font-weight:600;
+  font-size:calc(12 * var(--u));padding:4px 7px;border-radius:3px;
+}
+.stage h3{
+  font-weight:500;font-size:calc(46 * var(--u));line-height:1.08;
+  letter-spacing:-.025em;margin:calc(22 * var(--u)) 0;
+}
+.stage p{
+  font-size:calc(14.5 * var(--u));line-height:1.62;color:rgba(242,238,232,.66);
+}
+.stage ul{list-style:none;margin-top:calc(24 * var(--u))}
+.stage li{
+  display:flex;align-items:center;gap:14px;
+  font-size:calc(11 * var(--u));letter-spacing:.24em;text-transform:uppercase;
+  color:rgba(242,238,232,.75);padding:calc(7 * var(--u)) 0;
+}
+.stage li::before{
+  content:"";display:block;width:22px;height:1px;background:var(--acc);flex-shrink:0;
+}
+.pcol{position:relative}
+.pcard{
+  position:sticky;top:calc(50vh - min(30vh,19vw));height:min(60vh,38vw);
+  border-radius:calc(14 * var(--u));overflow:hidden;margin-left:calc(40 * var(--u));
+  background:#222;
+}
+.pcard .lay{position:absolute;inset:0;background-repeat:no-repeat}
+.pcard .lay.wipe{clip-path:inset(0 0 0 100%);transition:clip-path .36s cubic-bezier(.65,0,.35,1)}
+.pcard .lay.wipe.go{clip-path:inset(0 0 0 0)}
+.pcard .cap{
+  position:absolute;left:calc(18 * var(--u));bottom:calc(18 * var(--u));z-index:3;
+  background:rgba(21,18,15,.82);border-radius:calc(8 * var(--u));
+  padding:calc(9 * var(--u)) calc(14 * var(--u));
+  font-size:calc(10.5 * var(--u));letter-spacing:.24em;text-transform:uppercase;
+  line-height:1.45;backdrop-filter:blur(6px);
+}
+.pcard .cap span{display:block;opacity:.65}
+
+/* STRIP & BAND */
+.strip{height:calc(14 * var(--u));background:var(--sand)}
+#band{
+  position:relative;height:100vh;overflow:hidden;background:#1d1a1a;
+  clip-path:inset(0);
+}
+#band .img{
+  position:fixed;left:0;right:0;top:-5vh;height:110vh;
+  background-size:cover;background-position:62% 50%;will-change:transform;
+}
+#band .shade{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(10,9,9,.45),rgba(10,9,9,0) 55%),
+    linear-gradient(0deg,rgba(10,9,9,.4),rgba(10,9,9,0) 45%);
+}
+#band .wash{
+  position:absolute;inset:0;background:var(--sand);pointer-events:none;opacity:.55;
+}
+#band h2{
+  position:absolute;left:calc(100 * var(--u));bottom:calc(80 * var(--u));
+  font-weight:500;font-size:calc(92 * var(--u));line-height:.98;
+  letter-spacing:-.03em;text-transform:uppercase;color:var(--lt);z-index:2;
+}
+#band .st{
+  position:absolute;right:calc(100 * var(--u));bottom:calc(86 * var(--u));
+  text-align:right;z-index:2;color:var(--lt);
+}
+#band .st b{display:block;font-weight:500;font-size:calc(40 * var(--u));line-height:1}
+#band .st span{
+  display:block;margin-top:8px;font-size:calc(10.5 * var(--u));
+  letter-spacing:.26em;text-transform:uppercase;opacity:.7;
+}
+
+/* SMALL SCREENS */
+@media (max-width:820px), (orientation:portrait){
+  :root{--u:calc(100vw / 760)}
+  .nav{top:12px;font-size:11px}
+  .nav a.nl{padding:6px}
+  .nav a.nq{padding:7px 11px}
+
+  .scrimL{display:none}
+  .scrim{display:block}
+  #heroPlate,#heroCv{object-position:74% 50%}
+  .copy,#copyB{
+    left:6vw;right:6vw;top:auto;bottom:9vh;width:auto;text-align:left;
+  }
+  #copyB p.s{margin-left:0}
+  .copy h1.split{font-size:max(34px,calc(62 * var(--u)))}
+  .copy p.s{font-size:max(13px,calc(14.5 * var(--u)));max-width:80vw;margin-bottom:22px}
+  .cta{justify-content:flex-start;font-size:13px;gap:16px}
+  .cta .btn{padding:11px 18px}
+
+  #proof{padding:120px 6vw 30px}
+  #proof .top{flex-direction:column;align-items:flex-start}
+  #proof h2{font-size:max(36px,calc(64 * var(--u)))}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(odd){border-left:0}
+  .stat:nth-child(n+3){border-top:1px solid rgba(242,238,232,.14)}
+  .stat b{font-size:22px}
+  .stat span{font-size:10px;letter-spacing:.18em}
+
+  .slide{width:100vw}
+  .slide .txt{left:7vw;top:12vh;transform:none;width:86vw}
+  .slide h3{font-size:max(34px,calc(64 * var(--u)))}
+  .slide .val{font-size:24px}
+  .slide p{font-size:13px;max-width:86vw}
+  .slide .card{left:7vw;width:86vw;top:auto;bottom:8vh;height:38vh;transform:none}
+  .garrow{display:none}
+
+  #process .intro{flex-direction:column;align-items:flex-start;padding:110px 6vw 20px}
+  .proc{display:flex;flex-direction:column;padding:0 6vw 42vh}
+  .pcol{order:-1;position:sticky;top:64px;height:0;z-index:2}
+  .pcard{position:relative;top:0;height:34vh;margin-left:0}
+  .stage{padding-top:40vh;min-height:auto;max-width:none}
+  .stage h3{font-size:max(28px,calc(46 * var(--u)))}
+
+  #band h2{left:6vw;bottom:16vh;font-size:max(38px,calc(92 * var(--u)))}
+  #band .st{left:6vw;right:auto;bottom:7vh;text-align:left}
+  #band .st b{font-size:26px}
+  #band .img{background-position:80% 50%}
+}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion:reduce){
+  .ch,.fadeup,.ln>span{opacity:1!important;filter:none!important;transform:none!important;transition:none!important}
+  canvas.cells{display:none!important}
+  .pcard .lay.wipe{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Primary">
+  <span class="wave" aria-hidden="true">
+    <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M1 9c3-5 5-5 8 0s5 5 8 0 5-5 8 0"/>
+    </svg>
+  </span>
+  <a class="nl" href="#process">Workflow</a>
+  <a class="nl" href="#proof">Overview</a>
+  <a class="nl" href="#gallery">Modules</a>
+  <a class="nl" href="/">Calls</a>
+  <a class="nq" id="navAuthBtn" href="/login">Sign In</a>
+</nav>
+
+<section id="hero">
+  <div class="stick">
+    <div class="media">
+      <img id="heroPlate" alt="Ughrani textile ledger backdrop">
+      <canvas id="heroCv"></canvas>
+    </div>
+    <div class="scrimL"></div>
+    <div class="scrim"></div>
+
+    <div class="copy" id="copyA">
+      <p class="s fadeup">Collection and operations assistant for small textile traders in Surat, Ahmedabad, Jetpur, and Bhilwara. Works alongside Tally — no GST filing, no payroll.</p>
+      <h1 class="split">
+        <span class="l1">Long credit chased</span>
+        <span class="l2">and every metre —</span>
+      </h1>
+    </div>
+
+    <div class="copy" id="copyB">
+      <p class="s fadeup">From broken promises and PDCs to multi-challan mill shrinkage, your owner and munim run the entire khata in under 15 seconds.</p>
+      <h1 class="split">
+        <span class="l1">— in a ledger</span>
+        <span class="l2">built to collect.</span>
+      </h1>
+      <div class="cta fadeup">
+        <a class="btn" id="heroAuthBtn" href="/login">Sign In</a>
+        <a class="lnk" href="/">Whom to call today</a>
+      </div>
+    </div>
+
+    <canvas class="cells" id="cells"></canvas>
+  </div>
+</section>
+
+<section id="proof">
+  <div class="top">
+    <h2 class="rv">
+      <span class="ln"><span>Tracked, reconciled,</span></span>
+      <span class="ln"><span class="dim">and collected <span class="acc">today.</span></span></span>
+    </h2>
+    <p class="fadeup">Built for how cloth actually moves — 45 to 120+ day credit, dalal follow-ups, katauti deductions, post-dated cheques, and grey cloth sent to job-work mills.</p>
+  </div>
+  <div class="stats">
+    <div class="stat fadeup"><b>&lt; 15 sec</b><span>Bill or payment entry</span></div>
+    <div class="stat fadeup"><b>45–120+ d</b><span>Long credit cycles</span></div>
+    <div class="stat fadeup"><b>100%</b><span>Integer paise &amp; Decimal</span></div>
+    <div class="stat fadeup"><b>EN · HI · GU</b><span>WhatsApp reminders</span></div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="stick">
+    <div class="track" id="gTrack"></div>
+    <button class="garrow" id="gPrev" aria-label="Previous module">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4 6.5 10l6 6"/></svg>
+    </button>
+    <button class="garrow" id="gNext" aria-label="Next module">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6-6 6"/></svg>
+    </button>
+    <div class="prog"><i id="gProg"></i></div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="intro">
+    <h2 class="rv">
+      <span class="ln"><span>Every bale leaves the shop,</span></span>
+      <span class="ln"><span class="dim">tracked one <span class="acc">stage at a time.</span></span></span>
+    </h2>
+    <p class="fadeup">Owner and munim work in the same scoped ledger — munim enters daily entries fast, only owner can void, change credit limits, or export.</p>
+  </div>
+  <div class="proc">
+    <div id="stagesCol"></div>
+    <div class="pcol">
+      <div class="pcard" id="pCard">
+        <div class="lay" id="pBase"></div>
+        <div class="cap" id="pCap">Ughrani<span>Surat · Ledger</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip"></div>
+
+<section id="band">
+  <div class="img" id="bandImg"></div>
+  <div class="shade"></div>
+  <div class="wash" id="bandWash"></div>
+  <h2 class="rv">
+    <span class="ln"><span>Ughrani</span></span>
+    <span class="ln"><span>Built for textile trade</span></span>
+  </h2>
+  <div class="st fadeup">
+    <b>100%</b>
+    <span>Works alongside Tally</span>
+  </div>
+</section>
+
+<script>
+(() => {
+  'use strict';
+
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  window.scrollTo(0, 0);
+  window.addEventListener('beforeunload', () => window.scrollTo(0, 0));
+
+  /* Auth-aware navbar button: Dashboard when logged in, Sign In when logged out */
+  (function checkAuth() {
+    const navBtn = document.getElementById('navAuthBtn');
+    const heroBtn = document.getElementById('heroAuthBtn');
+    fetch('http://localhost:8000/auth/me', { credentials: 'include', cache: 'no-store' })
+      .then(res => {
+        if (res.ok) {
+          if (navBtn) { navBtn.href = '/dashboard'; navBtn.textContent = 'Dashboard →'; }
+          if (heroBtn) { heroBtn.href = '/dashboard'; heroBtn.textContent = 'Open Dashboard'; }
+        } else {
+          if (navBtn) { navBtn.href = '/login'; navBtn.textContent = 'Sign In'; }
+          if (heroBtn) { heroBtn.href = '/login'; heroBtn.textContent = 'Sign In'; }
+        }
+      })
+      .catch(() => {
+        if (navBtn) { navBtn.href = '/login'; navBtn.textContent = 'Sign In'; }
+        if (heroBtn) { heroBtn.href = '/login'; heroBtn.textContent = 'Sign In'; }
+      });
+  })();
+
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isSmall = () => window.innerWidth <= 820 || window.innerHeight > window.innerWidth;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const easeIO = x => 0.5 - 0.5 * Math.cos(Math.PI * x);
+  const smoothstep = x => x * x * (3 - 2 * x);
+
+  /* Local bespoke textile assets */
+  const ASSETS = {
+    plate: '/images/hero-textile.jpg',
+    gallery: '/images/gallery-sheet.jpg',
+    process: '/images/process-sheet.jpg',
+    band: '/images/band-textile.jpg',
+  };
+
+  const CELL = 0.494, PITCH = 0.506;
+  function cropSheet(el, url, col, row) {
+    const w = el.clientWidth || 1, h = el.clientHeight || 1;
+    const S = Math.max(w, h) / CELL;
+    const px = -(col * PITCH * S) - (S * CELL - w) / 2;
+    const py = -(row * PITCH * S) - (S * CELL - h) / 2;
+    el.style.backgroundImage = `url("${url}")`;
+    el.style.backgroundSize = `${S}px ${S}px`;
+    el.style.backgroundPosition = `${px}px ${py}px`;
+  }
+
+  /* Mount Hero plate & Band image */
+  const plateImg = document.getElementById('heroPlate');
+  plateImg.src = ASSETS.plate;
+  document.getElementById('bandImg').style.backgroundImage = `url("${ASSETS.band}")`;
+
+  /* Character blur splitting */
+  function splitBlock(block) {
+    const lines = block.querySelectorAll('h1.split > span');
+    lines.forEach(line => {
+      const text = line.textContent;
+      line.textContent = '';
+      for (const ch of text) {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = ch;
+        line.appendChild(s);
+      }
+    });
+  }
+  const copyA = document.getElementById('copyA');
+  const copyB = document.getElementById('copyB');
+  splitBlock(copyA);
+  splitBlock(copyB);
+
+  const timersMap = new WeakMap();
+  function charsIn(block, on) {
+    const old = timersMap.get(block) || [];
+    old.forEach(id => clearTimeout(id));
+    timersMap.set(block, []);
+    const list = [];
+    const lines = block.querySelectorAll('h1.split > span');
+    const fades = block.querySelectorAll('.fadeup');
+
+    if (!on || REDUCED) {
+      lines.forEach(l => l.querySelectorAll('.ch').forEach(c => c.classList.toggle('in', on)));
+      fades.forEach(f => f.classList.toggle('in', on));
+      return;
+    }
+
+    lines.forEach((line, li) => {
+      line.querySelectorAll('.ch').forEach((c, i) => {
+        list.push(setTimeout(() => c.classList.add('in'), li * 30 + i * 8));
+      });
+    });
+    fades.forEach((f, k) => {
+      list.push(setTimeout(() => f.classList.add('in'), 120 + k * 120));
+    });
+    timersMap.set(block, list);
+  }
+
+  /* Load reveal: staggered vertical bars */
+  const cellsCv = document.getElementById('cells');
+  const cCtx = cellsCv.getContext('2d');
+  let introDone = REDUCED;
+
+  function drawCells(ms) {
+    const W = cellsCv.width, Hh = cellsCv.height;
+    const GC = isSmall() ? 5 : 10;
+    const BAR = 280;
+    const STAG = isSmall() ? 90 : 52;
+    cCtx.clearRect(0, 0, W, Hh);
+    cCtx.fillStyle = '#F4EDE4';
+    for (let c = 0; c < GC; c++) {
+      const p = easeIO(clamp((ms - c * STAG) / BAR));
+      if (p < 1) {
+        const x0 = Math.round((c * W) / GC);
+        const x1 = Math.round(((c + 1) * W) / GC);
+        const y0 = Math.round(p * Hh);
+        cCtx.fillRect(x0, y0, x1 - x0, Hh - y0);
+      }
+    }
+    return (GC - 1) * STAG + BAR;
+  }
+
+  function resizeCells() {
+    cellsCv.width = window.innerWidth;
+    cellsCv.height = window.innerHeight;
+  }
+  resizeCells();
+  if (!REDUCED) {
+    drawCells(0);
+    let started = false;
+    const startReveal = () => {
+      if (started) return;
+      started = true;
+      const GC = isSmall() ? 5 : 10;
+      const STAG = isSmall() ? 90 : 52;
+      const DUR = (GC - 1) * STAG + 280;
+      setTimeout(() => {
+        introDone = true;
+        charsIn(copyA, true);
+      }, 150 + DUR - 250);
+      setTimeout(() => {
+        cellsCv.style.display = 'none';
+      }, 150 + DUR + 100);
+      setTimeout(() => {
+        const t0 = performance.now();
+        const step = now => {
+          const ms = now - t0;
+          drawCells(ms);
+          if (ms < DUR) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }, 150);
+    };
+    if (plateImg.complete && plateImg.naturalWidth > 0) startReveal();
+    else plateImg.addEventListener('load', startReveal, { once: true });
+    setTimeout(startReveal, 2500);
+  } else {
+    cellsCv.style.display = 'none';
+    charsIn(copyA, true);
+  }
+
+  /* Hero smooth scroll glide (replaces unrelated cliff-house video) */
+  const heroCv = document.getElementById('heroCv');
+  heroCv.style.display = 'none';
+  const scrimL = document.querySelector('.scrimL');
+
+  let copyAOn = false, copyBOn = false, heroP = 0;
+
+  function heroFrame() {
+    const heroEl = document.getElementById('hero');
+    const r = heroEl.getBoundingClientRect();
+    if (r.bottom < -100 || r.top > window.innerHeight + 100) return;
+
+    const raw = clamp(-r.top / (heroEl.offsetHeight - window.innerHeight));
+    heroP = clamp(raw / 0.82);
+
+    // Smooth Ken Burns + left glide as you scroll from Copy A to Copy B
+    const glide = smoothstep(clamp((heroP - 0.15) / 0.7));
+    const scale = 1 + glide * 0.14;
+    const shiftX = isSmall() ? (-glide * 8) : (-glide * 24);
+    plateImg.style.transformOrigin = '72% 50%';
+    plateImg.style.transform = `translate3d(${shiftX}%, 0, 0) scale(${scale})`;
+
+    if (scrimL) {
+      const op = 1 - clamp((heroP - 0.35) / 0.25);
+      scrimL.style.opacity = String(op);
+      scrimL.style.visibility = op <= 0 ? 'hidden' : 'visible';
+    }
+
+    // Copy A fade + blur
+    const aOp = 1 - clamp((heroP - 0.42) / 0.1);
+    copyA.style.opacity = String(aOp);
+    copyA.style.filter = aOp < 1 ? `blur(${(1 - aOp) * 6}px)` : 'none';
+    if (introDone && heroP < 0.4 && !copyAOn) { copyAOn = true; charsIn(copyA, true); }
+    if (heroP > 0.54 && copyAOn) { copyAOn = false; charsIn(copyA, false); }
+
+    // Copy B toggle
+    const wantB = heroP > 0.56;
+    if (wantB !== copyBOn) {
+      copyBOn = wantB;
+      copyB.classList.toggle('on', wantB);
+      charsIn(copyB, wantB);
+    }
+  }
+
+  /* IntersectionObserver for .rv and .fadeup outside hero */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.25 });
+
+  document.querySelectorAll('.stats .fadeup').forEach((el, k) => {
+    el.style.transitionDelay = `${k * 0.08 + 0.15}s`;
+  });
+  document.querySelectorAll('#proof .rv, #proof .fadeup, #process .rv, #process .fadeup, #band .rv, #band .fadeup').forEach(el => {
+    if (REDUCED) el.classList.add('in');
+    else io.observe(el);
+  });
+
+  /* GALLERY */
+  const PROJECTS = [
+    { num: '01', l1: 'Whom to', l2: 'Call', val: 420000, unit: '₹', href: '/', text: 'Broken promises rank first, then 90+ and 60+ day unpaid bills, then larger collectible balances. Disputed money never counts as collectible.', cell: [0, 0] },
+    { num: '02', l1: 'Auto', l2: 'Allocate', val: 50000, unit: '₹', href: '/payments', text: 'Receive RTGS, UPI, cash, or angadia. Oldest open bills clear first inside a row-locked transaction. Extra stays as unallocated advance.', cell: [1, 0] },
+    { num: '03', l1: 'Dispute', l2: 'Buckets', val: 100000, unit: '₹', href: '/bills', text: 'Every bill splits into Paid, Collectible, Disputed, and Discounted. Settled becomes discount; rejected returns to collectible.', cell: [0, 1] },
+    { num: '04', l1: 'Cheques', l2: '& PDCs', val: 125000, unit: '₹', href: '/cheques', text: 'Cheques reduce no balance until cleared. Bouncing after clearing reverses the payment and raises a red alert until follow-up is logged.', cell: [1, 1] },
+  ];
+
+  const gTrack = document.getElementById('gTrack');
+  const gSlides = PROJECTS.map((p, i) => {
+    const s = document.createElement('div');
+    s.className = 'slide';
+    s.innerHTML = `
+      <div class="txt">
+        <div class="eyebrow">Module ${p.num} / 04</div>
+        <h3 data-full="${p.l1}\n${p.l2}">${p.l1}<br>${p.l2}</h3>
+        <hr>
+        <div class="eyebrow">Example balance</div>
+        <div class="val" data-val="${p.val}">₹${p.val.toLocaleString('en-IN')}</div>
+        <p>${p.text}</p>
+        <a class="more eyebrow" href="${p.href}">Open module →</a>
+      </div>
+      <div class="card" data-col="${p.cell[0]}" data-row="${p.cell[1]}"></div>
+    `;
+    gTrack.appendChild(s);
+    return s;
+  });
+
+  function layoutGalleryCards() {
+    gSlides.forEach(s => {
+      const card = s.querySelector('.card');
+      cropSheet(card, ASSETS.gallery, Number(card.dataset.col), Number(card.dataset.row));
+    });
+  }
+  layoutGalleryCards();
+
+  const GLYPHS = '!<>-_\\/[]{}=+*^?#ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  function scrambleTitle(el, full) {
+    if (REDUCED) { el.innerHTML = full.replace('\n', '<br>'); return; }
+    const start = performance.now(), dur = 340;
+    const total = full.replace('\n', '').length;
+    const tick = now => {
+      const k = clamp((now - start) / dur);
+      let idx = 0, out = '';
+      for (const ch of full) {
+        if (ch === '\n') { out += '<br>'; continue; }
+        if (ch === ' ' || idx / total < k * 1.15 - 0.1) out += ch;
+        else out += `<span style="opacity:.55">${GLYPHS[Math.floor(Math.random() * GLYPHS.length)]}</span>`;
+        idx++;
+      }
+      el.innerHTML = out;
+      el.style.textShadow = k < 1 ? `${(1 - k) * 3}px 0 rgba(242,238,232,.35)` : 'none';
+      if (k < 1) requestAnimationFrame(tick);
+      else el.innerHTML = full.replace('\n', '<br>');
+    };
+    requestAnimationFrame(tick);
+  }
+  function scrambleVal(el, num) {
+    const target = '₹' + num.toLocaleString('en-IN');
+    if (REDUCED) { el.textContent = target; return; }
+    const start = performance.now(), dur = 1000;
+    const tick = now => {
+      const k = clamp((now - start) / dur);
+      let out = '', dIdx = 0;
+      for (const ch of target) {
+        if (/\d/.test(ch) && dIdx / 12 >= k) out += Math.floor(Math.random() * 10);
+        else out += ch;
+        if (/\d/.test(ch)) dIdx++;
+      }
+      el.textContent = out;
+      if (k < 1) requestAnimationFrame(tick);
+      else el.textContent = target;
+    };
+    requestAnimationFrame(tick);
+  }
+
+  let activeSlide = -1, gTravel = 1, gPitch = 1;
+  const gProg = document.getElementById('gProg');
+  function galleryFrame() {
+    const sec = document.getElementById('gallery');
+    gPitch = isSmall() ? window.innerWidth : window.innerWidth * 0.8;
+    gTravel = gPitch * 3;
+    sec.style.height = `${window.innerHeight + (isSmall() ? gTravel * 0.75 : gTravel * 0.55)}px`;
+    const r = sec.getBoundingClientRect();
+    if (r.bottom < -100 || r.top > window.innerHeight + 100) return;
+
+    const p = clamp(-r.top / (sec.offsetHeight - window.innerHeight));
+    const x = -p * gTravel;
+    const rest = isSmall() ? window.innerWidth / 2 : window.innerWidth * 0.63;
+
+    gSlides.forEach((s, i) => {
+      const sx = i * gPitch + x;
+      s.style.transform = `translate3d(${sx}px,0,0)`;
+      const card = s.querySelector('.card');
+      const cr = card.getBoundingClientRect();
+      const cl = cr.left + cr.width / 2;
+      const d = (cl - rest) / window.innerWidth;
+      const rot = clamp(d < 0 ? d * 120 : d * 70, -62, 32);
+      card.style.transformOrigin = d < 0 ? '100% 50%' : '0% 50%';
+      card.style.transform = isSmall()
+        ? 'none'
+        : `translateY(-50%) perspective(${window.innerWidth * 0.9}px) rotateY(${rot}deg)`;
+      s.querySelector('.txt').style.opacity = String(clamp(1 - Math.abs(sx / gPitch) * 1.1, 0.12, 1));
+    });
+    gProg.style.width = `${p * 100}%`;
+
+    const mid = r.top <= window.innerHeight * 0.5 && r.bottom >= window.innerHeight * 0.5;
+    if (mid) {
+      const idx = Math.round(p * 3);
+      if (idx !== activeSlide) {
+        activeSlide = idx;
+        const h3 = gSlides[idx].querySelector('h3');
+        const val = gSlides[idx].querySelector('.val');
+        scrambleTitle(h3, h3.dataset.full);
+        scrambleVal(val, Number(val.dataset.val));
+      }
+    }
+  }
+
+  function scrollToSlide(idx) {
+    const sec = document.getElementById('gallery');
+    const clamped = clamp(idx, 0, 3);
+    const y = sec.offsetTop + (clamped / 3) * (sec.offsetHeight - window.innerHeight);
+    if (lenis) lenis.scrollTo(y, { duration: 1.1 });
+    else window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+  document.getElementById('gPrev').addEventListener('click', () => scrollToSlide((activeSlide < 0 ? 0 : activeSlide) - 1));
+  document.getElementById('gNext').addEventListener('click', () => scrollToSlide((activeSlide < 0 ? 0 : activeSlide) + 1));
+
+  /* PROCESS */
+  const STAGES = [
+    { badge: '01', label: 'Stage / Dispatch', h1: 'Send the bill,', h2: 'lock the terms.', p: 'Type-to-search buyers, auto-filled credit days, transport, LR number, and bales. Automatic 75+ day overdue and credit limit warnings before saving.', list: ['Quick-add under 15s', 'LR & bale tracking', 'Owner override log'], cell: [0, 0], cap1: 'Ughrani Bills', cap2: 'Credit & LR Ledger' },
+    { badge: '02', label: 'Stage / Follow-up', h1: 'Call the right', h2: 'party first.', p: 'Broken promises jump to the top. Log calls in 10 seconds with Tomorrow, Monday, or In 7 days chips and send polite WhatsApp reminders in EN, HI, or GU.', list: ['Buyer & broker dial', '10-second call log', 'Free wa.me reminders'], cell: [1, 0], cap1: 'Whom to Call Today', cap2: 'Ranked Daily' },
+    { badge: '03', label: 'Stage / Collect', h1: 'Split every', h2: 'rupee cleanly.', p: 'Receipts auto-allocate oldest open bills first with row locks. Post-dated cheques never reduce balances until cleared, and bounce reversals are automatic.', list: ['Oldest-first split', 'Unallocated advance', 'PDC bounce alerts'], cell: [0, 1], cap1: 'Payments & PDCs', cap2: 'Row-Locked Safety' },
+    { badge: '04', label: 'Stage / Job-Work', h1: 'Close every', h2: 'mill challan.', p: 'One delivery can span multiple challans. Exact Decimal math computes shrinkage %, shortage, and monthly mill statements with downloadable Unicode PDFs.', list: ['Multi-challan GRN', 'Exact Decimal math', 'Monthly Mill PDF'], cell: [1, 1], cap1: 'Job-Work Mills', cap2: 'Shrinkage & Recovery' },
+  ];
+
+  const stagesCol = document.getElementById('stagesCol');
+  const stageEls = STAGES.map(st => {
+    const d = document.createElement('div');
+    d.className = 'stage';
+    d.innerHTML = `
+      <div class="sbadge fadeup"><b>${st.badge}</b><span class="eyebrow">${st.label}</span></div>
+      <h3 class="rv"><span class="ln"><span>${st.h1}</span></span><span class="ln"><span>${st.h2}</span></span></h3>
+      <p class="fadeup">${st.p}</p>
+      <ul>${st.list.map(item => `<li class="fadeup">${item}</li>`).join('')}</ul>
+    `;
+    stagesCol.appendChild(d);
+    d.querySelectorAll('.rv, .fadeup').forEach(el => {
+      if (REDUCED) el.classList.add('in');
+      else io.observe(el);
+    });
+    return d;
+  });
+
+  const pCard = document.getElementById('pCard');
+  const pBase = document.getElementById('pBase');
+  const pCap = document.getElementById('pCap');
+  function layoutProcessCard() {
+    cropSheet(pBase, ASSETS.process, 0, 0);
+    pCard.querySelectorAll('.lay').forEach(l => {
+      if (l.dataset.col !== undefined) {
+        cropSheet(l, ASSETS.process, Number(l.dataset.col), Number(l.dataset.row));
+      }
+    });
+  }
+  layoutProcessCard();
+
+  let activeStage = -1;
+  function processFrame() {
+    const sec = document.getElementById('process');
+    const r = sec.getBoundingClientRect();
+    if (r.bottom < -100 || r.top > window.innerHeight + 100) return;
+
+    const ref = isSmall() ? window.innerHeight * 0.7 : window.innerHeight * 0.5;
+    let best = 0, bestDist = Infinity;
+    stageEls.forEach((el, i) => {
+      const er = el.getBoundingClientRect();
+      const mid = isSmall() ? er.top + window.innerHeight * 0.7 : er.top + er.height / 2;
+      const dist = Math.abs(mid - ref);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    });
+
+    if (best !== activeStage) {
+      activeStage = best;
+      const st = STAGES[best];
+      const lay = document.createElement('div');
+      lay.className = 'lay wipe';
+      lay.dataset.col = st.cell[0];
+      lay.dataset.row = st.cell[1];
+      pCard.insertBefore(lay, pCap);
+      cropSheet(lay, ASSETS.process, st.cell[0], st.cell[1]);
+      pCap.innerHTML = `${st.cap1}<span>${st.cap2}</span>`;
+      requestAnimationFrame(() => requestAnimationFrame(() => lay.classList.add('go')));
+      setTimeout(() => {
+        pCard.querySelectorAll('.lay').forEach(el => {
+          if (el !== lay) el.remove();
+        });
+      }, 420);
+    }
+  }
+
+  /* BAND */
+  const bandImg = document.getElementById('bandImg');
+  const bandWash = document.getElementById('bandWash');
+  function bandFrame() {
+    const sec = document.getElementById('band');
+    const r = sec.getBoundingClientRect();
+    if (r.bottom < -50 || r.top > window.innerHeight + 50) return;
+    bandImg.style.transform = `translate3d(0,${r.top * 0.05}px,0)`;
+    const op = 0.55 * (1 - clamp((window.innerHeight - r.top) / (window.innerHeight * 0.75)));
+    bandWash.style.opacity = String(op);
+  }
+
+  /* Resize */
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resizeCells();
+      layoutGalleryCards();
+      layoutProcessCard();
+    }, 60);
+  });
+
+  /* Lenis smooth scroll */
+  let lenis = null;
+  if (!REDUCED) {
+    const sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/lenis@1.1.13/dist/lenis.min.js';
+    sc.onload = () => {
+      if (window.Lenis) {
+        lenis = new window.Lenis({ lerp: 0.09, wheelMultiplier: 1 });
+      }
+    };
+    document.head.appendChild(sc);
+  }
+
+  /* Single main rAF loop */
+  function loop(now) {
+    try { if (lenis) lenis.raf(now); } catch (e) {}
+    try { heroFrame(now); } catch (e) {}
+    try { galleryFrame(); } catch (e) {}
+    try { processFrame(); } catch (e) {}
+    try { bandFrame(); } catch (e) {}
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

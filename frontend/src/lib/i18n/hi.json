@@ -1,0 +1,22 @@
+{
+  "nav.today": "आज",
+  "nav.calls": "कॉल",
+  "nav.dashboard": "डैशबोर्ड",
+  "nav.parties": "पार्टियाँ",
+  "nav.bills": "बिल",
+  "nav.payments": "भुगतान",
+  "nav.cheques": "चेक",
+  "nav.jobWork": "जॉब-वर्क",
+  "nav.profile": "प्रोफ़ाइल",
+  "nav.more": "अधिक",
+  "nav.logout": "लॉगआउट",
+  "nav.auditLogs": "ऑडिट लॉग",
+  "quickAdd.title": "जल्दी जोड़ें",
+  "quickAdd.bill": "नया बिल",
+  "quickAdd.payment": "भुगतान दर्ज करें",
+  "quickAdd.call": "कॉल लॉग करें",
+  "quickAdd.challan": "आउटवर्ड चालान",
+  "state.loading": "लोड हो रहा है...",
+  "state.empty": "अभी कोई रिकॉर्ड नहीं है",
+  "state.retry": "फिर कोशिश करें"
+}

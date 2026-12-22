@@ -1,0 +1,22 @@
+{
+  "nav.today": "આજે",
+  "nav.calls": "કોલ",
+  "nav.dashboard": "ડેશબોર્ડ",
+  "nav.parties": "પાર્ટીઓ",
+  "nav.bills": "બિલ",
+  "nav.payments": "ચુકવણી",
+  "nav.cheques": "ચેક",
+  "nav.jobWork": "જોબ-વર્ક",
+  "nav.profile": "પ્રોફાઇલ",
+  "nav.more": "વધુ",
+  "nav.logout": "લૉગઆઉટ",
+  "nav.auditLogs": "ઑડિટ લૉગ",
+  "quickAdd.title": "ઝડપથી ઉમેરો",
+  "quickAdd.bill": "નવું બિલ",
+  "quickAdd.payment": "ચુકવણી નોંધો",
+  "quickAdd.call": "કોલ નોંધો",
+  "quickAdd.challan": "આઉટવર્ડ ચલણ",
+  "state.loading": "લોડ થઈ રહ્યું છે...",
+  "state.empty": "હજુ કોઈ રેકોર્ડ નથી",
+  "state.retry": "ફરી પ્રયત્ન કરો"
+}

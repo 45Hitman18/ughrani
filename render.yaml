@@ -1,0 +1,28 @@
+databases:
+  - name: ughrani-db
+    plan: free
+    databaseName: ughrani
+    user: ughrani
+
+services:
+  - type: web
+    name: ughrani-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ughrani-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: https://ughrani.vercel.app
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: "none"
+      - key: TZ
+        value: Asia/Kolkata

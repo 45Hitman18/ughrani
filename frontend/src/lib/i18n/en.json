@@ -1,0 +1,22 @@
+{
+  "nav.today": "Today",
+  "nav.calls": "Calls",
+  "nav.dashboard": "Dashboard",
+  "nav.parties": "Parties",
+  "nav.bills": "Bills",
+  "nav.payments": "Payments",
+  "nav.cheques": "Cheques",
+  "nav.jobWork": "Job-Work",
+  "nav.profile": "Profile",
+  "nav.more": "More",
+  "nav.logout": "Logout",
+  "nav.auditLogs": "Audit Log",
+  "quickAdd.title": "Quick Add",
+  "quickAdd.bill": "New Bill",
+  "quickAdd.payment": "Receive Payment",
+  "quickAdd.call": "Log Call",
+  "quickAdd.challan": "Outward Challan",
+  "state.loading": "Loading...",
+  "state.empty": "Nothing here yet",
+  "state.retry": "Retry"
+}

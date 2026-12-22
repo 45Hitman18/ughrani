@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #EDE3D8;
+  --sheet: #F4EDE4;
+  --ink: #2A211B;
+  --muted: #8B7F74;
+  --cobalt: #C07A58;
+  --rule: rgba(42, 33, 27, 0.16);
+  --alert: #A3321F;
+  --ease-editorial: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #15120F;
+  --sheet: #1E1915;
+  --ink: #F2EEE8;
+  --muted: #9A8F84;
+  --cobalt: #C07A58;
+  --rule: rgba(242, 238, 232, 0.14);
+  --alert: #E05A47;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-inter-tight), var(--font-noto-gujarati),
+    var(--font-noto-devanagari), system-ui, sans-serif;
+  transition: background-color 0.2s var(--ease-editorial),
+    color 0.2s var(--ease-editorial);
+}
+
+/* Fixed paper-grain overlay */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 240px 240px;
+}
+
+:root[data-theme="dark"] .paper-grain {
+  opacity: 0.03;
+  mix-blend-mode: screen;
+}
+
+/* Editorial typography helpers */
+.page-title {
+  font-family: var(--font-inter-tight), var(--font-noto-gujarati),
+    var(--font-noto-devanagari), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(26px, 7vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.micro-label {
+  font-family: var(--font-inter-tight), var(--font-noto-gujarati),
+    var(--font-noto-devanagari), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@media (min-width: 640px) {
+  .micro-label {
+    font-size: 11px;
+    letter-spacing: 0.09em;
+  }
+}
+
+/* Title mask slide-up animation */
+.title-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.title-reveal {
+  display: block;
+  transform: translateY(105%);
+  animation: title-slide-up 0.65s var(--ease-editorial) forwards;
+}
+
+@keyframes title-slide-up {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Landing page marquee & staggered reveal */
+.editorial-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.editorial-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.landing-fade {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: landing-fade-in 0.7s var(--ease-editorial) forwards;
+}
+
+.landing-scroll-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s var(--ease-editorial),
+    transform 0.65s var(--ease-editorial);
+}
+
+.landing-scroll-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes landing-fade-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Drawer clip-path reveal */
+.drawer-panel {
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.38s var(--ease-editorial);
+}
+
+.drawer-panel[data-open="true"] {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-reveal,
+  .landing-fade,
+  .landing-scroll-reveal,
+  .editorial-marquee {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .drawer-panel,
+  .tab-indicator {
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
