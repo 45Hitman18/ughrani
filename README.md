@@ -5,8 +5,7 @@
 <h3><em>Every rupee chased. Every metre accounted.</em></h3>
 
 <p>
-  <strong>A phone-first collection &amp; grey-cloth job-work assistant for Indian textile traders</strong><br/>
-  Built for <strong>Surat</strong> · <strong>Ahmedabad</strong> · <strong>Jetpur</strong> · <strong>Bhilwara</strong>
+  <strong>A phone-first collection &amp; grey-cloth job-work assistant for Indian textile traders</strong>
 </p>
 
 <p>
