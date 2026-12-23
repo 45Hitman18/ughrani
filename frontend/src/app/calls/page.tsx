@@ -25,6 +25,7 @@ import {
   parseRupeesToPaise,
   todayISTIso,
 } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 function getQuickDates() {
   const today = todayISTIso();
@@ -55,6 +56,7 @@ function tierTagTone(item: CallListItem): "alert" | "cobalt" | "default" {
 }
 
 export default function HomePage() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<CallListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -170,10 +172,10 @@ export default function HomePage() {
         {/* Header */}
         <section className="border-b border-rule pb-4 sm:pb-6">
           <p className="micro-label mb-1.5 text-muted sm:mb-2">
-            Priority Collections · Ranked Daily
+            {t("calls.eyebrow")}
           </p>
           <h1 className="title-mask">
-            <span className="page-title title-reveal">Whom to Call Today</span>
+            <span className="page-title title-reveal">{t("calls.title")}</span>
           </h1>
         </section>
 
@@ -182,18 +184,18 @@ export default function HomePage() {
           <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
             <Stat
               className="col-span-2 sm:col-span-1"
-              label="Total Collectible"
+              label={t("calls.totalCollectible")}
               value={formatINRFromPaise(totalCollectible)}
               note="Excludes disputed money"
               tone="cobalt"
             />
             <Stat
-              label="Buyers to Call"
+              label={t("calls.buyersToCall")}
               value={String(rows.length)}
               note="Ranked by urgency"
             />
             <Stat
-              label="Broken Promises"
+              label={t("calls.brokenPromises")}
               value={String(brokenCount)}
               note="Past promised date"
               tone={brokenCount > 0 ? "alert" : "default"}
@@ -305,7 +307,7 @@ export default function HomePage() {
                         href={`tel:${item.buyer_phone}`}
                         className="inline-flex h-[38px] items-center justify-center rounded-full border border-rule px-3 text-[12px] font-medium text-ink transition-colors duration-150 ease-editorial hover:border-cobalt hover:text-cobalt md:h-[44px] md:px-3.5 md:text-[13px]"
                       >
-                        Call Buyer
+                        {t("calls.callBuyer")}
                       </a>
                     ) : null}
                     {item.broker_phone ? (
@@ -313,7 +315,7 @@ export default function HomePage() {
                         href={`tel:${item.broker_phone}`}
                         className="inline-flex h-[38px] items-center justify-center rounded-full border border-rule px-3 text-[12px] font-medium text-ink transition-colors duration-150 ease-editorial hover:border-cobalt hover:text-cobalt md:h-[44px] md:px-3.5 md:text-[13px]"
                       >
-                        Call Broker
+                        {t("calls.callBroker")}
                       </a>
                     ) : null}
                     <Button
@@ -321,7 +323,7 @@ export default function HomePage() {
                       className="!h-[38px] !px-3.5 !text-[12px] md:!h-[44px] md:!px-5 md:!text-[13.5px]"
                       onClick={() => openLogCall(item)}
                     >
-                      Log Call
+                      {t("calls.logCall")}
                     </Button>
                   </div>
                 </div>

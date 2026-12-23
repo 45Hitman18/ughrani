@@ -318,3 +318,61 @@ def reset_password_with_token(db: Session, token: str, new_password: str) -> Non
         )
     )
     db.commit()
+
+
+def set_user_active(
+    db: Session,
+    owner: User,
+    target_user_id,
+    is_active: bool,
+    reason: str | None = None,
+) -> User:
+    target = db.execute(
+        select(User).where(
+            User.id == target_user_id,
+            User.business_id == owner.business_id,
+        )
+    ).scalar_one_or_none()
+    if target is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Team member not found",
+        )
+    if target.id == owner.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You cannot deactivate your own account.",
+        )
+    if target.role == "owner":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot change active status of an owner account.",
+        )
+
+    target.is_active = is_active
+    now = utcnow()
+    if not is_active:
+        sessions = db.execute(
+            select(UserSession).where(
+                UserSession.business_id == owner.business_id,
+                UserSession.user_id == target.id,
+                UserSession.revoked_at.is_(None),
+            )
+        ).scalars()
+        for s in sessions:
+            s.revoked_at = now
+
+    db.add(
+        AuditLog(
+            business_id=owner.business_id,
+            actor_user_id=owner.id,
+            entity_type="user",
+            entity_id=str(target.id),
+            action="reactivate_user" if is_active else "deactivate_user",
+            reason=(reason or "").strip() or None,
+            metadata_json={"target_email": target.email, "is_active": is_active},
+        )
+    )
+    db.commit()
+    db.refresh(target)
+    return target

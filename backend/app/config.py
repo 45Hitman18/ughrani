@@ -24,6 +24,17 @@ class Settings(BaseSettings):
     upload_dir: str = "uploads"
     frontend_url: str = "http://localhost:3000"
 
+    # Email delivery (password reset)
+    # Provider: "auto" (uses Resend if RESEND_API_KEY set, else SMTP if SMTP_HOST set, else console)
+    email_provider: str = "auto"
+    email_from: str = "Ughrani <no-reply@ughrani.app>"
+    resend_api_key: str | None = None
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_use_tls: bool = True
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

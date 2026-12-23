@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button, Field, ThemeToggle } from "@/components/ui";
 import { forgotPassword, login, resetPassword, signup } from "@/lib/api";
 
@@ -21,6 +21,20 @@ export default function LoginPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const urlMode = params.get("mode");
+    const urlToken = params.get("token");
+    if (urlMode === "forgot" || urlToken) {
+      setMode("forgot");
+      if (urlToken) {
+        setResetToken(urlToken);
+        setResetMsg("Reset link verified — enter your new password below.");
+      }
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

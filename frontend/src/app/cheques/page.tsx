@@ -35,6 +35,7 @@ import {
   parseRupeesToPaise,
   todayISTIso,
 } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 function chequeTagTone(c: Cheque): "default" | "cobalt" | "alert" | "muted" {
   if (c.status === "bounced") return "alert";
@@ -50,6 +51,7 @@ function addDaysIso(iso: string, days: number): string {
 }
 
 export default function ChequesPage() {
+  const { t } = useI18n();
   const [cheques, setCheques] = useState<Cheque[]>([]);
   const [buyers, setBuyers] = useState<Party[]>([]);
   const [partiesById, setPartiesById] = useState<Record<string, Party>>({});
@@ -347,14 +349,14 @@ export default function ChequesPage() {
         <div className="flex flex-col justify-between gap-4 border-b border-rule pb-6 sm:flex-row sm:items-end">
           <div>
             <p className="micro-label mb-2 text-muted">
-              Post-Dated Cheques &amp; Deposit Calendar
+              {t("cheques.eyebrow")}
             </p>
             <h1 className="title-mask">
-              <span className="page-title title-reveal">Cheques</span>
+              <span className="page-title title-reveal">{t("cheques.title")}</span>
             </h1>
           </div>
           <Button variant="primary" onClick={() => setAddOpen(true)}>
-            + Add Cheque
+            {t("cheques.add")}
           </Button>
         </div>
 

@@ -24,11 +24,14 @@ import {
   getJobWorkDashboard,
   getMillStatement,
   getMillStatementPdfUrl,
+  listChallanReceipts,
   listChallans,
   listParties,
   recordChallanReceipt,
   voidChallan,
+  voidChallanReceipt,
   type Challan,
+  type ChallanReceiptItem,
   type CurrentUser,
   type JobWorkDashboard,
   type JobWorkProcess,
@@ -41,6 +44,7 @@ import {
   parseRupeesToPaise,
   todayISTIso,
 } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 const PROCESS_DEFAULTS: Record<JobWorkProcess, string> = {
   bleaching: "3.5",
@@ -60,7 +64,9 @@ type ReceiptDraftLine = {
 };
 
 export default function JobWorkPage() {
+  const { t } = useI18n();
   const [challans, setChallans] = useState<Challan[]>([]);
+  const [receipts, setReceipts] = useState<ChallanReceiptItem[]>([]);
   const [mills, setMills] = useState<Party[]>([]);
   const [dash, setDash] = useState<JobWorkDashboard | null>(null);
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
@@ -114,14 +120,16 @@ export default function JobWorkPage() {
     setLoading(true);
     setError(null);
     try {
-      const [rows, d] = await Promise.all([
+      const [rows, recs, d] = await Promise.all([
         listChallans({
           mill_id: millFilter || undefined,
           status: statusFilter,
         }),
+        listChallanReceipts(millFilter || undefined),
         getJobWorkDashboard(),
       ]);
       setChallans(rows);
+      setReceipts(recs);
       setDash(d);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -437,18 +445,18 @@ export default function JobWorkPage() {
         <div className="flex flex-col justify-between gap-4 border-b border-rule pb-6 md:flex-row md:items-end">
           <div>
             <p className="micro-label mb-2 text-muted">
-              Grey Cloth Dispatch, Receipts &amp; Shrinkage
+              {t("jobWork.eyebrow")}
             </p>
             <h1 className="title-mask">
-              <span className="page-title title-reveal">Job-Work</span>
+              <span className="page-title title-reveal">{t("jobWork.title")}</span>
             </h1>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Button variant="outline" onClick={() => setRecOpen(true)}>
-              + Inward Receipt
+              {t("jobWork.inwardReceipt")}
             </Button>
             <Button variant="primary" onClick={() => setAddOpen(true)}>
-              + Outward Challan
+              {t("jobWork.outwardChallan")}
             </Button>
           </div>
         </div>
@@ -490,11 +498,12 @@ export default function JobWorkPage() {
               value={section}
               onChange={setSection}
               items={[
-                { id: "challans", label: "Challans", count: challans.length },
-                { id: "statement", label: "Monthly Statement" },
+                { id: "challans", label: t("jobWork.tabChallans"), count: challans.length },
+                { id: "receipts", label: t("jobWork.tabReceipts"), count: receipts.length },
+                { id: "statement", label: t("jobWork.tabStatement") },
               ]}
             />
-            {section === "challans" ? (
+            {section === "challans" || section === "receipts" ? (
               <select
                 aria-label="Filter by Mill"
                 value={millFilter}
@@ -527,7 +536,112 @@ export default function JobWorkPage() {
           ) : null}
         </div>
 
-        {section === "statement" ? (
+        {section === "receipts" ? (
+          <section className="space-y-4">
+            {receipts.length === 0 ? (
+              <EmptyState
+                title="No inward receipts yet"
+                description="Record cloth returned from job-work mills to see delivery history here."
+                action={
+                  <Button variant="primary" onClick={() => setRecOpen(true)}>
+                    {t("jobWork.inwardReceipt")}
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="divide-y divide-rule border border-rule bg-sheet">
+                {receipts.map((r) => (
+                  <div
+                    key={r.id}
+                    className={`space-y-2.5 p-4 ${r.is_voided ? "opacity-65" : ""}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-serif text-[18px] leading-tight text-ink">
+                          {r.receipt_number} · {r.mill_name}
+                        </p>
+                        <p className="text-[12px] text-muted">
+                          {formatDateDDMMMYYYY(r.receipt_date)} · Fresh {r.fresh_total} · Damaged{" "}
+                          {r.damaged_total}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        {r.is_voided ? (
+                          <Tag tone="alert">Voided</Tag>
+                        ) : (
+                          <Tag tone="cobalt">Received</Tag>
+                        )}
+                        {!r.is_voided && currentUser?.role === "owner" ? (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={async () => {
+                              const reason = window.prompt(
+                                `Reason for voiding receipt ${r.receipt_number}?`,
+                              );
+                              if (!reason || reason.trim().length < 3) return;
+                              setBusy(true);
+                              try {
+                                await voidChallanReceipt(r.id, reason.trim());
+                                setToast({
+                                  open: true,
+                                  message: `Receipt ${r.receipt_number} voided.`,
+                                  tone: "cobalt",
+                                });
+                                await loadAll();
+                              } catch (err) {
+                                setToast({
+                                  open: true,
+                                  message:
+                                    err instanceof Error
+                                      ? err.message
+                                      : "Could not void receipt.",
+                                  tone: "alert",
+                                });
+                              } finally {
+                                setBusy(false);
+                              }
+                            }}
+                            className="micro-label text-alert hover:underline"
+                          >
+                            Void
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="divide-y divide-rule/40 rounded-[8px] border border-rule bg-paper text-[12.5px] tabular-nums">
+                      {r.lines.map((line) => (
+                        <div
+                          key={line.id}
+                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+                        >
+                          <span className="text-ink">
+                            Challan <strong>{line.challan_number}</strong>
+                            {line.lot_number ? ` · Lot ${line.lot_number}` : ""}
+                            {line.colour ? ` · ${line.colour}` : ""}
+                          </span>
+                          <span className="text-muted">
+                            Fresh {line.fresh_qty} {line.unit === "kg" ? "kg" : "m"}
+                            {Number(line.damaged_qty) > 0
+                              ? ` · Dmg ${line.damaged_qty}`
+                              : ""}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {r.is_voided && r.voided_reason ? (
+                      <p className="text-[12px] text-alert">
+                        Void reason: {r.voided_reason}
+                      </p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        ) : section === "statement" ? (
           <section className="space-y-6">
             <form
               onSubmit={handleLoadStatement}

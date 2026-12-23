@@ -11,7 +11,10 @@ import {
   formatINRFromPaise,
 } from "@/lib/format";
 
+import { useI18n } from "@/lib/i18n";
+
 export default function DashboardPage() {
+  const { t } = useI18n();
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,10 +70,10 @@ export default function DashboardPage() {
         <header className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-4 sm:pb-6">
           <div>
             <p className="micro-label mb-2 text-muted">
-              Overview · Every figure links to its records
+              {t("dashboard.eyebrow")}
             </p>
             <h1 className="title-mask">
-              <span className="page-title title-reveal">Dashboard</span>
+              <span className="page-title title-reveal">{t("dashboard.title")}</span>
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -80,7 +83,7 @@ export default function DashboardPage() {
               onChange={(e) => setFy(e.target.value)}
               className="h-[44px] rounded-full border border-rule bg-sheet px-4 text-[13.5px] font-medium text-ink focus:border-cobalt focus:outline-none"
             >
-              <option value="all">All Financial Years</option>
+              <option value="all">{t("dashboard.allYears")}</option>
               {(data?.available_fys ?? ["2026-27", "2025-26", "2024-25"]).map((y) => (
                 <option key={y} value={y}>
                   FY {y}
@@ -88,7 +91,7 @@ export default function DashboardPage() {
               ))}
             </select>
             <Button variant="primary" onClick={() => setDigestOpen(true)}>
-              Morning Digest
+              {t("dashboard.morningDigest")}
             </Button>
           </div>
         </header>

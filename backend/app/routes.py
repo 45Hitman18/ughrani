@@ -47,6 +47,7 @@ from app.schemas import (
     ResetPasswordRequest,
     SignupRequest,
     UserResponse,
+    UserStatusUpdateRequest,
     VoidRequest,
     WhatsAppLogRequest,
     WhatsAppReminderResponse,
@@ -63,6 +64,7 @@ from app.services import (
     dashboard_service,
     digest_service,
     dispute_service,
+    email_service,
     export_service,
     idempotency,
     import_service,
@@ -162,6 +164,22 @@ def add_munim(
     return auth_service.add_munim_user(db, owner, payload)
 
 
+@router.patch("/users/{user_id}/status", response_model=UserResponse)
+def update_user_status(
+    user_id: uuid.UUID,
+    payload: UserStatusUpdateRequest,
+    owner: User = Depends(require_owner),
+    db: Session = Depends(get_db),
+) -> User:
+    return auth_service.set_user_active(
+        db=db,
+        owner=owner,
+        target_user_id=user_id,
+        is_active=payload.is_active,
+        reason=payload.reason,
+    )
+
+
 @router.get("/profile", response_model=ProfileResponse)
 def get_profile(
     current_user: User = Depends(get_current_user),
@@ -203,10 +221,12 @@ def forgot_password(
 ) -> dict:
     raw_token = auth_service.create_password_reset_token(db, payload.email)
     resp: dict = {
-        "message": "If an account exists for that email, a reset token has been issued.",
+        "message": "If an account exists for that email, a password reset link has been sent.",
     }
-    if settings.app_env == "development" and raw_token is not None:
-        resp["dev_reset_token"] = raw_token
+    if raw_token is not None:
+        email_service.send_password_reset_email(payload.email.strip().lower(), raw_token)
+        if settings.app_env == "development":
+            resp["dev_reset_token"] = raw_token
     return resp
 
 
@@ -819,6 +839,17 @@ def create_challan(
         db, current_user.business_id, idem_key, "POST", "/challans", 201, result
     )
     return result
+
+
+@router.get("/challan-receipts")
+def list_challan_receipts(
+    mill_id: uuid.UUID | None = None,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    return job_work_service.list_challan_receipts(
+        db, current_user.business_id, mill_id=mill_id
+    )
 
 
 @router.post("/challan-receipts", status_code=status.HTTP_201_CREATED)

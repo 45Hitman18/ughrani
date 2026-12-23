@@ -26,6 +26,7 @@ import {
   listParties,
   raiseDispute,
   resolveDispute,
+  updateBill,
   voidBill,
   type Bill,
   type BillBuckets,
@@ -40,6 +41,7 @@ import {
   parseRupeesToPaise,
   todayISTIso,
 } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 const DISPUTE_REASONS: { value: DisputeReasonCode; label: string }[] = [
   { value: "shade_variation", label: "Shade variation" },
@@ -73,6 +75,7 @@ function billStatusLabel(bill: Bill): string {
 }
 
 export default function BillsPage() {
+  const { t } = useI18n();
   const [bills, setBills] = useState<Bill[]>([]);
   const [buyers, setBuyers] = useState<Party[]>([]);
   const [partiesById, setPartiesById] = useState<Record<string, Party>>({});
@@ -96,6 +99,13 @@ export default function BillsPage() {
   const [disputeBusy, setDisputeBusy] = useState(false);
   const [voidReason, setVoidReason] = useState("");
   const [voiding, setVoiding] = useState(false);
+  const [editingBill, setEditingBill] = useState(false);
+  const [editCreditDays, setEditCreditDays] = useState("");
+  const [editTransport, setEditTransport] = useState("");
+  const [editLr, setEditLr] = useState("");
+  const [editBales, setEditBales] = useState("");
+  const [editNotes, setEditNotes] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
   const [toast, setToast] = useState<{
     open: boolean;
     message: string;
@@ -357,18 +367,18 @@ export default function BillsPage() {
         <div className="flex flex-col justify-between gap-4 border-b border-rule pb-6 sm:flex-row sm:items-end">
           <div>
             <p className="micro-label mb-2 text-muted">
-              Credit Sales &amp; LR Tracking
+              {t("bills.eyebrow")}
             </p>
             <h1 className="title-mask">
-              <span className="page-title title-reveal">Bills</span>
+              <span className="page-title title-reveal">{t("bills.title")}</span>
             </h1>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/import">
-              <Button variant="outline">Import Tally CSV</Button>
+              <Button variant="outline">{t("bills.importCsv")}</Button>
             </Link>
             <Button variant="primary" onClick={() => setAddOpen(true)}>
-              + Quick Add Bill
+              {t("bills.add")}
             </Button>
           </div>
         </div>
@@ -551,7 +561,116 @@ export default function BillsPage() {
                   {selectedBill.bale_count ?? "—"}
                 </dd>
               </div>
+              {selectedBill.notes ? (
+                <div className="flex justify-between gap-4 px-4 py-3">
+                  <dt className="micro-label text-muted">Notes</dt>
+                  <dd className="text-right">{selectedBill.notes}</dd>
+                </div>
+              ) : null}
             </dl>
+
+            {!selectedBill.is_voided ? (
+              <div className="space-y-3 border border-rule bg-paper p-4">
+                <div className="flex items-center justify-between">
+                  <p className="micro-label text-ink">{t("bills.edit")}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!editingBill) {
+                        setEditCreditDays(String(selectedBill.credit_days));
+                        setEditTransport(selectedBill.transport_name ?? "");
+                        setEditLr(selectedBill.lr_number ?? "");
+                        setEditBales(
+                          selectedBill.bale_count !== null &&
+                            selectedBill.bale_count !== undefined
+                            ? String(selectedBill.bale_count)
+                            : "",
+                        );
+                        setEditNotes(selectedBill.notes ?? "");
+                      }
+                      setEditingBill((v) => !v);
+                    }}
+                    className="micro-label text-cobalt hover:underline"
+                  >
+                    {editingBill ? "Cancel" : "Edit"}
+                  </button>
+                </div>
+                {editingBill ? (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setSavingEdit(true);
+                      try {
+                        const updated = await updateBill(selectedBill.id, {
+                          credit_days: Number(editCreditDays) || selectedBill.credit_days,
+                          transport_name: editTransport.trim() || null,
+                          lr_number: editLr.trim() || null,
+                          bale_count: editBales.trim() ? Number(editBales) : null,
+                          notes: editNotes.trim() || null,
+                        });
+                        setSelectedBill(updated);
+                        setEditingBill(false);
+                        await loadBills();
+                        setToast({
+                          open: true,
+                          message: "Bill details updated.",
+                          tone: "cobalt",
+                        });
+                      } catch (err) {
+                        setToast({
+                          open: true,
+                          message:
+                            err instanceof Error ? err.message : "Could not update bill.",
+                          tone: "alert",
+                        });
+                      } finally {
+                        setSavingEdit(false);
+                      }
+                    }}
+                    className="space-y-3"
+                  >
+                    <div className="grid grid-cols-2 gap-3">
+                      <Field
+                        label="Credit Days"
+                        type="number"
+                        min={0}
+                        max={365}
+                        value={editCreditDays}
+                        onChange={(e) => setEditCreditDays(e.target.value)}
+                      />
+                      <Field
+                        label="Bales"
+                        type="number"
+                        min={0}
+                        value={editBales}
+                        onChange={(e) => setEditBales(e.target.value)}
+                      />
+                      <Field
+                        label="Transport"
+                        value={editTransport}
+                        onChange={(e) => setEditTransport(e.target.value)}
+                        placeholder="e.g. VRL Logistics"
+                      />
+                      <Field
+                        label="LR Number"
+                        value={editLr}
+                        onChange={(e) => setEditLr(e.target.value)}
+                        placeholder="e.g. LR-8842"
+                      />
+                    </div>
+                    <Field
+                      label="Notes"
+                      value={editNotes}
+                      onChange={(e) => setEditNotes(e.target.value)}
+                      placeholder="Optional dispatch note"
+                    />
+                    <Button type="submit" variant="primary" fullWidth disabled={savingEdit}>
+                      {savingEdit ? "Saving..." : t("bills.saveChanges")}
+                    </Button>
+                  </form>
+                ) : null}
+              </div>
+            ) : null}
 
             {/* 4-Bucket Breakdown */}
             {buckets && !selectedBill.is_voided ? (

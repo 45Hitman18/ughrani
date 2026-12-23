@@ -20,6 +20,7 @@ import {
   getProfile,
   listBusinessUsers,
   logout,
+  setUserActive,
   updateProfile,
   type CurrentUser,
   type ProfileData,
@@ -28,7 +29,7 @@ import { useI18n, type UILanguage } from "@/lib/i18n";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { lang, setLang } = useI18n();
+  const { lang, setLang, t } = useI18n();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [team, setTeam] = useState<CurrentUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -157,6 +158,43 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleToggleUserStatus(member: CurrentUser) {
+    const nextActive = !member.is_active;
+    let reason = "";
+    if (!nextActive) {
+      const promptRes = window.prompt(
+        `Reason for deactivating ${member.full_name}? (optional)`,
+      );
+      if (promptRes === null) return;
+      reason = promptRes;
+    }
+    setBusy(true);
+    try {
+      const updated = await setUserActive(
+        member.id,
+        nextActive,
+        reason.trim() || undefined,
+      );
+      setTeam((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+      setToast({
+        open: true,
+        message: nextActive
+          ? `${member.full_name} reactivated.`
+          : `${member.full_name} deactivated and signed out.`,
+        tone: "cobalt",
+      });
+    } catch (err) {
+      setToast({
+        open: true,
+        message:
+          err instanceof Error ? err.message : "Could not update member status.",
+        tone: "alert",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleAddMunim(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -203,9 +241,9 @@ export default function ProfilePage() {
       <main className="mx-auto max-w-6xl space-y-5 px-3 py-5 pb-24 sm:space-y-8 sm:px-4 md:px-8 md:py-10 md:pb-10">
         <header className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-4 sm:pb-6">
           <div>
-            <p className="micro-label mb-1.5 text-muted sm:mb-2">Account &amp; Business</p>
+            <p className="micro-label mb-1.5 text-muted sm:mb-2">{t("profile.eyebrow")}</p>
             <h1 className="title-mask">
-              <span className="page-title title-reveal">Profile</span>
+              <span className="page-title title-reveal">{t("profile.title")}</span>
             </h1>
           </div>
           {profile ? (
@@ -218,7 +256,7 @@ export default function ProfilePage() {
                 className="!h-[36px] !px-3 !text-[12px] sm:!h-[44px] sm:!px-5 sm:!text-[13.5px]"
                 onClick={handleLogout}
               >
-                Sign Out
+                {t("profile.signOut")}
               </Button>
             </div>
           ) : null}
@@ -390,7 +428,9 @@ export default function ProfilePage() {
                       {team.map((member) => (
                         <div
                           key={member.id}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[14px]"
+                          className={`flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[14px] ${
+                            !member.is_active ? "opacity-65" : ""
+                          }`}
                         >
                           <div className="min-w-0">
                             <p className="truncate font-medium text-ink">{member.full_name}</p>
@@ -399,9 +439,24 @@ export default function ProfilePage() {
                               {member.phone ? ` · ${member.phone}` : ""}
                             </p>
                           </div>
-                          <Tag tone={member.role === "owner" ? "cobalt" : "default"}>
-                            {member.role}
-                          </Tag>
+                          <div className="flex shrink-0 items-center gap-2">
+                            {!member.is_active ? <Tag tone="alert">Inactive</Tag> : null}
+                            <Tag tone={member.role === "owner" ? "cobalt" : "default"}>
+                              {member.role}
+                            </Tag>
+                            {member.role !== "owner" ? (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleToggleUserStatus(member)}
+                                className={`micro-label hover:underline ${
+                                  member.is_active ? "text-alert" : "text-cobalt"
+                                }`}
+                              >
+                                {member.is_active ? "Deactivate" : "Reactivate"}
+                              </button>
+                            ) : null}
+                          </div>
                         </div>
                       ))}
                     </div>

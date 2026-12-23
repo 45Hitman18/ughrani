@@ -557,6 +557,7 @@ def list_bills(
             "transport_name": b.transport_name,
             "lr_number": b.lr_number,
             "bale_count": b.bale_count,
+            "notes": b.notes,
             "status": b.status,
             "has_open_dispute": b.id in disputed_bill_ids,
             "is_voided": b.is_voided,

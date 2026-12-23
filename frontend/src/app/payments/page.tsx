@@ -35,6 +35,7 @@ import {
   parseRupeesToPaise,
   todayISTIso,
 } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 const MODE_LABELS: Record<string, string> = {
   rtgs_neft: "RTGS / NEFT",
@@ -44,6 +45,7 @@ const MODE_LABELS: Record<string, string> = {
 };
 
 export default function PaymentsPage() {
+  const { t } = useI18n();
   const [payments, setPayments] = useState<Payment[]>([]);
   const [buyers, setBuyers] = useState<Party[]>([]);
   const [partiesById, setPartiesById] = useState<Record<string, Party>>({});
@@ -454,14 +456,14 @@ export default function PaymentsPage() {
         <div className="flex flex-col justify-between gap-4 border-b border-rule pb-6 sm:flex-row sm:items-end">
           <div>
             <p className="micro-label mb-2 text-muted">
-              Oldest-First Allocation &amp; Advances
+              {t("payments.eyebrow")}
             </p>
             <h1 className="title-mask">
-              <span className="page-title title-reveal">Payments</span>
+              <span className="page-title title-reveal">{t("payments.title")}</span>
             </h1>
           </div>
           <Button variant="primary" onClick={() => setReceiveOpen(true)}>
-            + Receive Payment
+            {t("payments.add")}
           </Button>
         </div>
 

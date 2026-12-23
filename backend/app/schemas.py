@@ -50,6 +50,11 @@ class ResetPasswordRequest(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class UserStatusUpdateRequest(BaseModel):
+    is_active: bool
+    reason: str | None = Field(default=None, max_length=240)
+
+
 class ProfileResponse(BaseModel):
     user: "UserResponse"
     business_name: str
@@ -212,6 +217,7 @@ class BillResponse(BaseModel):
     transport_name: str | None
     lr_number: str | None
     bale_count: int | None
+    notes: str | None = None
     status: str
     has_open_dispute: bool = False
     is_voided: bool

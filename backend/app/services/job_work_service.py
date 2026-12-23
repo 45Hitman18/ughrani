@@ -728,3 +728,80 @@ def void_challan_receipt(
     )
     db.commit()
     return {"id": str(receipt.id), "is_voided": True, "voided_reason": clean_reason}
+
+
+def list_challan_receipts(
+    db: Session,
+    business_id: uuid.UUID,
+    mill_id: uuid.UUID | None = None,
+) -> list[dict]:
+    parties_by_id = {
+        p.id: p.name
+        for p in db.execute(select(Party).where(Party.business_id == business_id)).scalars()
+    }
+    challans_by_id = {
+        c.id: c
+        for c in db.execute(select(Challan).where(Challan.business_id == business_id)).scalars()
+    }
+
+    stmt = select(ChallanReceipt).where(ChallanReceipt.business_id == business_id)
+    if mill_id is not None:
+        stmt = stmt.where(ChallanReceipt.job_worker_id == mill_id)
+    stmt = stmt.order_by(ChallanReceipt.receipt_date.desc(), ChallanReceipt.created_at.desc())
+
+    receipts = list(db.execute(stmt).scalars())
+    if not receipts:
+        return []
+
+    receipt_ids = [r.id for r in receipts]
+    all_lines = list(
+        db.execute(
+            select(ReceiptLine)
+            .where(
+                ReceiptLine.business_id == business_id,
+                ReceiptLine.receipt_id.in_(receipt_ids),
+            )
+            .order_by(ReceiptLine.created_at.asc())
+        ).scalars()
+    )
+    lines_by_receipt: dict[uuid.UUID, list[dict]] = {}
+    for line in all_lines:
+        ch = challans_by_id.get(line.challan_id) if line.challan_id else None
+        lines_by_receipt.setdefault(line.receipt_id, []).append(
+            {
+                "id": str(line.id),
+                "challan_id": str(line.challan_id) if line.challan_id else None,
+                "challan_number": ch.challan_number if ch else "—",
+                "unit": ch.unit if ch else "meters",
+                "lot_number": line.lot_number,
+                "colour": line.colour,
+                "fresh_qty": str(line.received_meters),
+                "damaged_qty": str(line.damaged_meters),
+                "notes": line.notes,
+                "is_voided": line.is_voided,
+            }
+        )
+
+    out: list[dict] = []
+    for r in receipts:
+        r_lines = lines_by_receipt.get(r.id, [])
+        fresh_total = sum((Decimal(l["fresh_qty"]) for l in r_lines), Decimal("0"))
+        dmg_total = sum((Decimal(l["damaged_qty"]) for l in r_lines), Decimal("0"))
+        out.append(
+            {
+                "id": str(r.id),
+                "receipt_number": r.receipt_number,
+                "receipt_date": r.receipt_date.isoformat(),
+                "job_worker_id": str(r.job_worker_id) if r.job_worker_id else None,
+                "mill_name": parties_by_id.get(r.job_worker_id, "Mill")
+                if r.job_worker_id
+                else "Mill",
+                "fresh_total": str(fresh_total),
+                "damaged_total": str(dmg_total),
+                "notes": r.notes,
+                "is_voided": r.is_voided,
+                "voided_reason": r.voided_reason,
+                "lines": r_lines,
+            }
+        )
+    return out

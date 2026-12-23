@@ -28,8 +28,10 @@ import {
   formatINRFromPaise,
   PARTY_TYPE_LABELS,
 } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 export default function PartiesPage() {
+  const { t } = useI18n();
   const [parties, setParties] = useState<Party[]>([]);
   const [allBrokers, setAllBrokers] = useState<Party[]>([]);
   const [search, setSearch] = useState("");
@@ -236,14 +238,14 @@ export default function PartiesPage() {
         <div className="flex flex-col justify-between gap-3 border-b border-rule pb-4 sm:flex-row sm:items-end sm:gap-4 sm:pb-6">
           <div>
             <p className="micro-label mb-2 text-muted">
-              Buyers, Brokers &amp; Job-Work Mills
+              {t("parties.eyebrow")}
             </p>
             <h1 className="title-mask">
-              <span className="page-title title-reveal">Parties</span>
+              <span className="page-title title-reveal">{t("parties.title")}</span>
             </h1>
           </div>
           <Button variant="primary" onClick={() => setAddOpen(true)}>
-            + Quick Add Party
+            {t("parties.add")}
           </Button>
         </div>
 

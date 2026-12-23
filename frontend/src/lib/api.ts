@@ -187,6 +187,7 @@ export interface Bill {
   transport_name: string | null;
   lr_number: string | null;
   bale_count: number | null;
+  notes?: string | null;
   status: string;
   has_open_dispute: boolean;
   is_voided: boolean;
@@ -301,6 +302,17 @@ export function addMunimUser(payload: {
   });
 }
 
+export function setUserActive(
+  userId: string,
+  is_active: boolean,
+  reason?: string,
+): Promise<CurrentUser> {
+  return apiFetch<CurrentUser>(`/users/${userId}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ is_active, reason: reason || null }),
+  });
+}
+
 export function listBills(params?: {
   status?: string;
   search?: string;
@@ -339,6 +351,23 @@ export function voidBill(billId: string, reason: string): Promise<Bill> {
   return apiFetch<Bill>(`/bills/${billId}/void`, {
     method: "POST",
     body: JSON.stringify({ reason }),
+  });
+}
+
+export function updateBill(
+  billId: string,
+  payload: {
+    bill_date?: string;
+    credit_days?: number;
+    transport_name?: string | null;
+    lr_number?: string | null;
+    bale_count?: number | null;
+    notes?: string | null;
+  },
+): Promise<Bill> {
+  return apiFetch<Bill>(`/bills/${billId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
   });
 }
 
@@ -885,6 +914,51 @@ export function voidChallan(challanId: string, reason: string): Promise<Challan>
     method: "POST",
     body: JSON.stringify({ reason }),
   });
+}
+
+export interface ChallanReceiptLineItem {
+  id: string;
+  challan_id: string | null;
+  challan_number: string;
+  unit: string;
+  lot_number: string | null;
+  colour: string | null;
+  fresh_qty: string;
+  damaged_qty: string;
+  notes: string | null;
+  is_voided: boolean;
+}
+
+export interface ChallanReceiptItem {
+  id: string;
+  receipt_number: string;
+  receipt_date: string;
+  job_worker_id: string | null;
+  mill_name: string;
+  fresh_total: string;
+  damaged_total: string;
+  notes: string | null;
+  is_voided: boolean;
+  voided_reason: string | null;
+  lines: ChallanReceiptLineItem[];
+}
+
+export function listChallanReceipts(millId?: string): Promise<ChallanReceiptItem[]> {
+  const qs = millId ? `?mill_id=${encodeURIComponent(millId)}` : "";
+  return apiFetch<ChallanReceiptItem[]>(`/challan-receipts${qs}`);
+}
+
+export function voidChallanReceipt(
+  receiptId: string,
+  reason: string,
+): Promise<{ id: string; is_voided: boolean; voided_reason: string }> {
+  return apiFetch<{ id: string; is_voided: boolean; voided_reason: string }>(
+    `/challan-receipts/${receiptId}/void`,
+    {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    },
+  );
 }
 
 export function recordChallanReceipt(
